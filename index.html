@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agenda Barbería — Reserva de Citas</title>
+  <style>
+    :root {
+      --bg-main: #0d0f14;
+      --bg-card: #161a23;
+      --bg-input: #1e2330;
+      --gold: #d4af37;
+      --gold-hover: #e5c352;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --border: #2a3142;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding-bottom: 40px;
+    }
+
+    header {
+      background: #12151d;
+      border-bottom: 1px solid var(--border);
+      padding: 16px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-container {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      background: linear-gradient(135deg, var(--gold), #9a7b1c);
+      color: #0d0f14;
+      font-weight: 800;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .edit-name-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 6px;
+      padding: 2px 6px;
+      cursor: pointer;
+      font-size: 0.8rem;
+    }
+
+    .edit-name-btn:hover {
+      color: var(--gold);
+      border-color: var(--gold);
+    }
+
+    .brand span {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    main {
+      max-width: 960px;
+      margin: 24px auto;
+      padding: 0 16px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Encabezado Paso 1 */
+    .section-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      color: var(--text-main);
+    }
+
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(212, 175, 55, 0.16);
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      color: var(--gold);
+      font-size: 0.8rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .section-hint {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* Servicios */
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .service-item {
+      background: var(--bg-input);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      cursor: pointer;
+      transition: 0.2s;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .service-item:hover {
+      border-color: rgba(212, 175, 55, 0.65);
+    }
+
+    .service-item.selected {
+      border-color: var(--gold);
+      background: rgba(212, 175, 55, 0.08);
+      box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.25);
+    }
+
+    .service-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .service-name {
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .service-desc {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .service-price {
+      color: var(--gold);
+      font-weight: 800;
+      font-size: 1.35rem;
+      white-space: nowrap;
+    }
+
+    .service-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .duration-pill {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .service-status {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .service-item.selected .service-status {
+      color: var(--gold);
+    }
+
+    /* Barberos */
+    .barbers-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+    }
+
+    .barber-item {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .barber-item.selected {
+      border-color: var(--gold);
+      background: rgba(212, 175, 55, 0.12);
+    }
+
+    .barber-avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: #2b3245;
+      color: var(--gold);
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 8px;
+      font-size: 1rem;
+    }
+
+    .barber-name {
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .barber-role {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* Selector de fecha tipo calendario */
+    .date-picker-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 320px;
+    }
+
+    input[type="date"] {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      outline: none;
+      color-scheme: dark;
+      cursor: pointer;
+    }
+
+    input[type="date"]:focus {
+      border-color: var(--gold);
+    }
+
+    /* Horarios */
+    .slots-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .slot-btn {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 10px 8px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .slot-btn:hover:not(:disabled) {
+      border-color: var(--gold);
+    }
+
+    .slot-btn.selected {
+      background: var(--gold);
+      color: #0d0f14;
+      border-color: var(--gold);
+    }
+
+    .slot-btn:disabled {
+      opacity: 0.35;
+      text-decoration: line-through;
+      cursor: not-allowed;
+    }
+
+    /* Formulario */
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="tel"] {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--gold);
+    }
+
+    .primary-btn {
+      width: 100%;
+      background: var(--gold);
+      color: #0d0f14;
+      border: none;
+      padding: 14px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .primary-btn:hover {
+      background: var(--gold-hover);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--gold);
+      color: #0d0f14;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+      display: none;
+      z-index: 999;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-container">
+      <div class="brand">
+        <div class="brand-icon">✂</div>
+        <div>
+          <h1>
+            <span id="shopNameDisplay">ROYAL CUTS BARBERSHOP</span>
+            <button class="edit-name-btn" onclick="editShopName()" title="Cambiar nombre del local">✏️</button>
+          </h1>
+          <span>Reserva online en 30 segundos</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="card">
+      <div class="section-header-row">
+        <div class="step-badge">
+          <span class="step-num">1</span>
+          <span>Selecciona tu servicio</span>
+        </div>
+        <span class="section-hint">Duración y tarifa</span>
+      </div>
+      <div class="services-grid" id="servicesGrid"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">2. Elige tu barbero</div>
+      <div class="barbers-grid" id="barbersGrid"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">3. Selecciona fecha y hora</div>
+      <div class="date-picker-wrapper">
+        <label for="clientDateInput">Fecha de la cita:</label>
+        <input type="date" id="clientDateInput" />
+      </div>
+      <div class="slots-grid" id="slotsGrid"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">4. Tus datos para confirmar</div>
+      <div class="form-row">
+        <div>
+          <label for="clientName">Tu nombre</label>
+          <input type="text" id="clientName" placeholder="Ej. Carlos Mendoza" />
+        </div>
+        <div>
+          <label for="clientPhone">WhatsApp / Teléfono</label>
+          <input type="tel" id="clientPhone" placeholder="Ej. 0991234567" />
+        </div>
+      </div>
+      <button class="primary-btn" onclick="confirmBooking()">Confirmar Cita</button>
+    </div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const SERVICES = [
+      {
+        id: 'corte',
+        name: 'Corte Clásico / Fade',
+        desc: 'Asesoría, corte a tijera o máquina y acabado con navaja.',
+        duration: 30,
+        price: 8
+      },
+      {
+        id: 'corte-barba',
+        name: 'Corte + Perfilado de Barba',
+        desc: 'Corte completo + ritual de barba con toalla caliente.',
+        duration: 50,
+        price: 13
+      },
+      {
+        id: 'barba',
+        name: 'Arreglo y Ritual de Barba',
+        desc: 'Perfilado con navaja, hidratación y aceite esencial.',
+        duration: 20,
+        price: 6
+      },
+      {
+        id: 'vip',
+        name: 'Servicio VIP (Corte + Barba + Vapor)',
+        desc: 'Experiencia completa con limpieza facial express.',
+        duration: 60,
+        price: 16
+      }
+    ];
+
+    const BARBERS = [
+      { id: 'b1', name: 'Andrés', role: 'Barbero Principal', initials: 'AN' },
+      { id: 'b2', name: 'Mateo', role: 'Especialista Fade', initials: 'MA' },
+      { id: 'b3', name: 'Diego', role: 'Barba & Clásico', initials: 'DI' }
+    ];
+
+    const WORK_HOURS = [
+      '09:00', '09:30', '10:00', '10:30', '11:00', '11:30',
+      '12:00', '12:30', '14:00', '14:30', '15:00', '15:30',
+      '16:00', '16:30', '17:00', '17:30', '18:00', '18:30'
+    ];
+
+    function getTodayLocal() {
+      const now = new Date();
+      const offset = now.getTimezoneOffset();
+      const local = new Date(now.getTime() - offset * 60000);
+      return local.toISOString().split('T')[0];
+    }
+
+    const TODAY = getTodayLocal();
+
+    let bookings = JSON.parse(localStorage.getItem('barber_bookings') || '[]');
+    if (bookings.length === 0) {
+      bookings = [
+        {
+          id: Date.now(),
+          barberId: 'b1',
+          date: TODAY,
+          time: '10:00',
+          duration: 30,
+          serviceName: 'Corte Clásico / Fade',
+          price: 8,
+          clientName: 'Luis Torres (Demo)',
+          clientPhone: '0998765432',
+          status: 'confirmed',
+          type: 'booking'
+        }
+      ];
+      localStorage.setItem('barber_bookings', JSON.stringify(bookings));
+    }
+
+    let state = {
+      shopName: localStorage.getItem('barber_shop_name') || 'ROYAL CUTS BARBERSHOP',
+      selectedService: SERVICES[0].id,
+      selectedBarber: BARBERS[0].id,
+      selectedDate: TODAY,
+      selectedSlot: null
+    };
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.style.display = 'block';
+      setTimeout(() => {
+        toast.style.display = 'none';
+      }, 3000);
+    }
+
+    function editShopName() {
+      const newName = prompt('Nombre de la barbería:', state.shopName);
+      if (newName && newName.trim() !== '') {
+        state.shopName = newName.trim().toUpperCase();
+        localStorage.setItem('barber_shop_name', state.shopName);
+        document.getElementById('shopNameDisplay').textContent = state.shopName;
+      }
+    }
+
+    function renderServices() {
+      const grid = document.getElementById('servicesGrid');
+      grid.innerHTML = SERVICES.map(s => {
+        const isSelected = state.selectedService === s.id;
+        return `
+          <div class="service-item ${isSelected ? 'selected' : ''}" onclick="selectService('${s.id}')">
+            <div>
+              <div class="service-top">
+                <div class="service-name">${s.name}</div>
+                <div class="service-price">$${s.price}</div>
+              </div>
+              <p class="service-desc">${s.desc}</p>
+            </div>
+            <div class="service-footer">
+              <span class="duration-pill">🕒 ${s.duration} min</span>
+              <span class="service-status">${isSelected ? '✓ Seleccionado' : 'Elegir'}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectService(id) {
+      state.selectedService = id;
+      state.selectedSlot = null;
+      renderServices();
+      renderSlots();
+    }
+
+    function renderBarbers() {
+      const grid = document.getElementById('barbersGrid');
+      grid.innerHTML = BARBERS.map(b => `
+        <div class="barber-item ${state.selectedBarber === b.id ? 'selected' : ''}" onclick="selectBarber('${b.id}')">
+          <div class="barber-avatar">${b.initials}</div>
+          <div class="barber-name">${b.name}</div>
+          <div class="barber-role">${b.role}</div>
+        </div>
+      `).join('');
+    }
+
+    function selectBarber(id) {
+      state.selectedBarber = id;
+      state.selectedSlot = null;
+      renderBarbers();
+      renderSlots();
+    }
+
+    function timeToMinutes(t) {
+      const [h, m] = t.split(':').map(Number);
+      return h * 60 + m;
+    }
+
+    function isSlotOccupied(barberId, date, slotTime, duration) {
+      const currentBookings = JSON.parse(localStorage.getItem('barber_bookings') || '[]');
+      const startNew = timeToMinutes(slotTime);
+      const endNew = startNew + duration;
+
+      return currentBookings.some(b => {
+        if (b.barberId !== barberId || b.date !== date || b.status === 'cancelled') return false;
+        const startExisting = timeToMinutes(b.time);
+        const endExisting = startExisting + b.duration;
+        return startNew < endExisting && endNew > startExisting;
+      });
+    }
+
+    function renderSlots() {
+      const service = SERVICES.find(s => s.id === state.selectedService);
+      const grid = document.getElementById('slotsGrid');
+
+      grid.innerHTML = WORK_HOURS.map(time => {
+        const occupied = isSlotOccupied(state.selectedBarber, state.selectedDate, time, service.duration);
+        const isSelected = state.selectedSlot === time;
+        return `
+          <button
+            class="slot-btn ${isSelected ? 'selected' : ''}"
+            ${occupied ? 'disabled' : ''}
+            onclick="selectSlot('${time}')"
+          >
+            ${time}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectSlot(time) {
+      state.selectedSlot = time;
+      renderSlots();
+    }
+
+    function confirmBooking() {
+      const name = document.getElementById('clientName').value.trim();
+      const phone = document.getElementById('clientPhone').value.trim();
+
+      if (!state.selectedSlot) {
+        showToast('Selecciona una hora disponible');
+        return;
+      }
+      if (!name || !phone) {
+        showToast('Ingresa tu nombre y WhatsApp');
+        return;
+      }
+
+      const service = SERVICES.find(s => s.id === state.selectedService);
+      const currentBookings = JSON.parse(localStorage.getItem('barber_bookings') || '[]');
+
+      currentBookings.push({
+        id: Date.now(),
+        barberId: state.selectedBarber,
+        date: state.selectedDate,
+        time: state.selectedSlot,
+        duration: service.duration,
+        serviceName: service.name,
+        price: service.price,
+        clientName: name,
+        clientPhone: phone,
+        status: 'confirmed',
+        type: 'booking'
+      });
+
+      localStorage.setItem('barber_bookings', JSON.stringify(currentBookings));
+      state.selectedSlot = null;
+      document.getElementById('clientName').value = '';
+      document.getElementById('clientPhone').value = '';
+      renderSlots();
+      showToast('¡Cita confirmada con éxito!');
+    }
+
+    document.getElementById('shopNameDisplay').textContent = state.shopName;
+
+    const clientDateInput = document.getElementById('clientDateInput');
+    clientDateInput.min = TODAY;
+    clientDateInput.value = TODAY;
+    clientDateInput.addEventListener('change', (e) => {
+      if (e.target.value < TODAY) {
+        e.target.value = TODAY;
+      }
+      state.selectedDate = e.target.value;
+      state.selectedSlot = null;
+      renderSlots();
+    });
+
+    renderServices();
+    renderBarbers();
+    renderSlots();
+  </script>
+</body>
+</html>
